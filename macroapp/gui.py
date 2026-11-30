@@ -1,4 +1,6 @@
-"""Minimal Tkinter GUI for recording, playing, and hotkey-binding macros."""
+"""Tkinter GUI: a 'My Macros' tab for recording/playing/hotkeys, and a
+'Library' tab for browsing and installing community-contributed macros.
+"""
 
 import threading
 import tkinter as tk
@@ -14,21 +16,33 @@ class MacroAppGUI:
     def __init__(self, root):
         self.root = root
         root.title("Macro App")
-        root.geometry("420x440")
+        root.geometry("460x500")
 
         self.recorder = None
         self.recording = False
         self._recording_name = None
         self.hotkeys = HotkeyManager()
         self.hotkey_bindings = {}  # macro_name -> hotkey string
+        self.lib_entries = []
 
-        self._build_ui()
+        notebook = ttk.Notebook(root)
+        notebook.pack(fill="both", expand=True, padx=10, pady=10)
+
+        my_tab = ttk.Frame(notebook)
+        library_tab = ttk.Frame(notebook)
+        notebook.add(my_tab, text="My Macros")
+        notebook.add(library_tab, text="Library")
+
+        self._build_my_tab(my_tab)
+        self._build_library_tab(library_tab)
         self._refresh_list()
 
         root.protocol("WM_DELETE_WINDOW", self._on_close)
 
-    def _build_ui(self):
-        frame = ttk.Frame(self.root, padding=10)
+    # ---- My Macros tab -------------------------------------------------
+
+    def _build_my_tab(self, parent):
+        frame = ttk.Frame(parent, padding=10)
         frame.pack(fill="both", expand=True)
 
         self.listbox = tk.Listbox(frame)
@@ -146,6 +160,68 @@ class MacroAppGUI:
     def _apply_hotkeys(self):
         bindings = {hotkey: (lambda n=name: self._play_macro(n)) for name, hotkey in self.hotkey_bindings.items()}
         self.hotkeys.start(bindings)
+
+    # ---- Library tab -----------------------------------------------------
+
+    def _build_library_tab(self, parent):
+        frame = ttk.Frame(parent, padding=10)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(
+            frame,
+            text="Macros shared by the community on GitHub. Anyone can add one — see CONTRIBUTING.md.",
+            wraplength=400,
+        ).pack(fill="x", pady=(0, 10))
+
+        self.lib_listbox = tk.Listbox(frame)
+        self.lib_listbox.pack(fill="both", expand=True, pady=(0, 10))
+
+        btns = ttk.Frame(frame)
+        btns.pack(fill="x")
+        ttk.Button(btns, text="Refresh", command=self.refresh_library).grid(row=0, column=0, padx=2, sticky="ew")
+        ttk.Button(btns, text="Install Selected", command=self.install_selected_library_macro).grid(
+            row=0, column=1, padx=2, sticky="ew"
+        )
+        for i in range(2):
+            btns.columnconfigure(i, weight=1)
+
+        self.lib_status_var = tk.StringVar(value="Click Refresh to load the community library.")
+        ttk.Label(frame, textvariable=self.lib_status_var, wraplength=400).pack(fill="x", pady=(10, 0))
+
+    def refresh_library(self):
+        self.lib_status_var.set("Loading...")
+
+        def run():
+            from . import library
+
+            try:
+                entries = library.fetch_index()
+            except RuntimeError as e:
+                self.lib_status_var.set(str(e))
+                return
+            self.lib_entries = entries
+            self.lib_listbox.delete(0, tk.END)
+            for e in entries:
+                self.lib_listbox.insert(tk.END, f"{e['name']} — {e.get('description', '')}")
+            self.lib_status_var.set(f"{len(entries)} macro(s) available.")
+
+        threading.Thread(target=run, daemon=True).start()
+
+    def install_selected_library_macro(self):
+        sel = self.lib_listbox.curselection()
+        if not sel:
+            return
+        entry = self.lib_entries[sel[0]]
+
+        from . import library
+
+        try:
+            name, _path = library.install(entry)
+        except Exception as e:
+            messagebox.showerror("Macro App", f"Install failed: {e}")
+            return
+        messagebox.showinfo("Macro App", f"Installed '{name}'. See it under the My Macros tab.")
+        self._refresh_list()
 
     def _on_close(self):
         self.hotkeys.stop()

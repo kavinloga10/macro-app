@@ -2,6 +2,7 @@
 name = "macroapp"
 version = "0.1.0"
 description = "Record and replay keyboard/mouse macros on macOS"
+license = { text = "MIT" }
 requires-python = ">=3.9"
 dependencies = [
     "pynput>=1.7.6",

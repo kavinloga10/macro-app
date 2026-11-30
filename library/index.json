@@ -1,0 +1,16 @@
+{
+  "macros": [
+    {
+      "name": "select_all_copy",
+      "file": "macros/select_all_copy.json",
+      "description": "Select all (Cmd+A) then copy (Cmd+C). macOS, keyboard-only.",
+      "author": "kavinloga10"
+    },
+    {
+      "name": "new_browser_tab",
+      "file": "macros/new_browser_tab.json",
+      "description": "Open a new browser tab (Cmd+T). macOS, keyboard-only.",
+      "author": "kavinloga10"
+    }
+  ]
+}

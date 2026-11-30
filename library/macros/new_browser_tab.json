@@ -1,0 +1,6 @@
+[
+  {"type": "key_press", "key": "Key.cmd", "t": 0.0},
+  {"type": "key_press", "key": "t", "t": 0.05},
+  {"type": "key_release", "key": "t", "t": 0.1},
+  {"type": "key_release", "key": "Key.cmd", "t": 0.15}
+]

@@ -3,6 +3,12 @@
 Record keyboard and mouse actions on macOS, save them as macros, and replay
 them on demand — via the CLI, the GUI, or a global hotkey.
 
+Free and open source (MIT licensed). Macros can also be shared: anyone can
+contribute one to the built-in community library, and anyone can download
+and install macros from it for free — no account needed. See
+[Library](#library) below and [CONTRIBUTING.md](CONTRIBUTING.md) to add
+your own.
+
 ## Setup
 
 ```bash
@@ -59,6 +65,27 @@ available directly (e.g. `macroapp play login`).
 
 Macros are stored as JSON under `~/.macroapp/macros/`.
 
+## Library
+
+Browse and install macros shared by the community, straight from this
+GitHub repo — free, no account required:
+
+```bash
+# See what's available
+python3 -m macroapp.cli library list
+
+# Download and install one
+python3 -m macroapp.cli library install select_all_copy
+
+# ...and use it like any other saved macro
+python3 -m macroapp.cli play select_all_copy
+```
+
+The GUI has a "Library" tab with the same Refresh / Install flow.
+
+Want to share one of your own? See [CONTRIBUTING.md](CONTRIBUTING.md) — it's
+a pull request adding a JSON file, no code required.
+
 ## How it works
 
 - **Recording** (`macroapp/recorder.py`) uses `pynput` listeners to capture
@@ -70,3 +97,11 @@ Macros are stored as JSON under `~/.macroapp/macros/`.
 - **Hotkeys** (`macroapp/hotkeys.py`) uses `pynput.keyboard.GlobalHotKeys`
   to trigger playback of a bound macro from anywhere, while the GUI is
   running.
+- **Library** (`macroapp/library.py`) fetches `library/index.json` and the
+  macro files it references directly from this repo's `main` branch on
+  GitHub (via `raw.githubusercontent.com`), so the shared library updates
+  the moment a contribution is merged — no release or republish needed.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Free to use, modify, and redistribute.

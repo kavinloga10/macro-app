@@ -49,6 +49,37 @@ def cmd_gui(args):
     run_gui()
 
 
+def cmd_library_list(args):
+    from . import library
+
+    try:
+        entries = library.fetch_index()
+    except RuntimeError as e:
+        print(e)
+        return
+    if not entries:
+        print("Library is empty.")
+        return
+    for e in entries:
+        print(f"{e['name']:<20} {e.get('description', '')}  (by {e.get('author', 'unknown')})")
+
+
+def cmd_library_install(args):
+    from . import library
+
+    try:
+        entries = library.fetch_index()
+    except RuntimeError as e:
+        print(e)
+        return
+    match = next((e for e in entries if e["name"] == args.name), None)
+    if not match:
+        print(f"'{args.name}' not found in the library. Run 'macroapp library list' to see what's available.")
+        return
+    name, path = library.install(match, local_name=args.as_name)
+    print(f"Installed '{name}' to {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="macroapp", description="Record and replay keyboard/mouse macros.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -73,6 +104,17 @@ def main():
 
     p_gui = sub.add_parser("gui", help="Launch the graphical interface")
     p_gui.set_defaults(func=cmd_gui)
+
+    p_library = sub.add_parser("library", help="Browse and install macros from the community library")
+    lib_sub = p_library.add_subparsers(dest="library_command", required=True)
+
+    p_lib_list = lib_sub.add_parser("list", help="List macros available in the community library")
+    p_lib_list.set_defaults(func=cmd_library_list)
+
+    p_lib_install = lib_sub.add_parser("install", help="Download a macro from the community library")
+    p_lib_install.add_argument("name", help="Name of the library macro to install")
+    p_lib_install.add_argument("--as", dest="as_name", default=None, help="Save under a different local name")
+    p_lib_install.set_defaults(func=cmd_library_install)
 
     args = parser.parse_args()
     args.func(args)

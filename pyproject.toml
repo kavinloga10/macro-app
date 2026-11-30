@@ -1,0 +1,15 @@
+[project]
+name = "macroapp"
+version = "0.1.0"
+description = "Record and replay keyboard/mouse macros on macOS"
+requires-python = ">=3.9"
+dependencies = [
+    "pynput>=1.7.6",
+]
+
+[project.scripts]
+macroapp = "macroapp.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
